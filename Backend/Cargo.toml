@@ -2,6 +2,9 @@
 name = "Home_inventory"
 version = "0.1.0"
 edition = "2021"
+authors = ["Savage"]
+
+
 
 [dependencies]
 axum = { version = "0.8.4", features = ["ws","macros"] }
@@ -23,7 +26,6 @@ tower-cookies = "0.9"
 sha2="0.10"
 base64 = "0.22"
 anyhow = "1.0.102"
-axum-governor = "1.0.3"
 lazy-limit = "1.0.3"
 real = { version = "0.1.4", features = ["axum"] }
 
@@ -32,3 +34,4 @@ dotenv = "0.15.0"
 log = "0.4.33"
 simple-logging = "2.0.2"
 jsonwebtoken = { version = "11.0.0", features = ["rust_crypto"]}
+axum-governor = "2.1.2"

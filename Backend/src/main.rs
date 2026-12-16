@@ -1,14 +1,15 @@
 
-use axum_governor::GovernorLayer;
+use axum_governor::{GovernorLayer, Quota, nz};
 use real::RealIpLayer;
-
+use axum::{routing::get, Router};
+use axum_governor::{GovernorConfigBuilder, PeerIp};
 use lazy_limit::{init_rate_limiter, Duration as dur, RuleConfig};
 
 use tower_http::cors::{CorsLayer, AllowOrigin};
-
+use std::net::SocketAddr;
 
 use axum::{
-    http::{ HeaderValue, Method}, routing::{delete, get, post, put}, Router
+    http::{ HeaderValue, Method}, routing::{delete, post, put},
 };
 use std::{env, sync::Arc};
 use dotenv::dotenv;
@@ -25,7 +26,7 @@ async fn main() {
     match simple_logging::log_to_file(
         match env::var("LOG_FILE")
             {
-                Ok(x)=>{x},
+                Ok(x)=>{println!("Log File found");x},
                 Err(error)=>{error!("{error}@ finding log file! ");std::process::exit(1)},
 
             }, LevelFilter::Info)
@@ -35,12 +36,15 @@ async fn main() {
                 };
     info!("Application Starting up ");
     test_jwt_().await;
-    init_rate_limiter!(
-        default: RuleConfig::new(dur::seconds(1), 5), // 5 req/s globally
-        routes: [
-            ("/api/special", RuleConfig::new(dur::seconds(1), 10)),
-        ]
-    ).await;
+    
+    let cfg = GovernorConfigBuilder::default()
+        .with_extractor(PeerIp::default())
+        .expect_connect_info()
+        .quota_default(Quota::requests_per_second(nz!(50u32)))
+        .finish()
+        .unwrap();
+
+
     let origins = vec![
         HeaderValue::from_static("http://localhost:3000"),
         HeaderValue::from_static("http://localhost"),
@@ -104,10 +108,10 @@ async fn main() {
     .layer(cors)
     .layer(tower::ServiceBuilder::new()
             .layer(RealIpLayer::default()) // Extracts the real IP
-            .layer(GovernorLayer::default()));
+            .layer(GovernorLayer::new(cfg)));
 
      let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
-    axum::serve(listener, app).await.unwrap();
+    axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>(),).await.unwrap();
 }
 
 

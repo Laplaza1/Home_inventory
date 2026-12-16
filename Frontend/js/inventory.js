@@ -21,10 +21,10 @@ function isObject(value){
 }
 
 
-document.addEventListener("DOMContentLoaded",()=>
+document.addEventListener("DOMContentLoaded",(event)=>
 
     {
-
+        event.preventDefault();
 
         const screenWidth = window.screen.width;
         const screenHeight = window.screen.height;
@@ -52,6 +52,7 @@ document.addEventListener("DOMContentLoaded",()=>
         //     })
         document.getElementById("searchInput").addEventListener("input",(s)=>
             {
+                s.preventDefault()
                 let search = s.target.value
                 console.log(search)
                 document.querySelectorAll("#nameElem").forEach((ne)=>
@@ -90,6 +91,7 @@ document.addEventListener("DOMContentLoaded",()=>
 
         document.getElementById("tagInput").addEventListener("change",(e)=>
             {
+                e.preventDefault()
                 let filter =e.target.value;
                 document.querySelectorAll("#category").forEach((er)=>
                     {
@@ -130,7 +132,7 @@ document.addEventListener("DOMContentLoaded",()=>
         //popup
         document.getElementById("selectInput").addEventListener("change",(e)=>
             {
-                
+                e.preventDefault()
                 if (e.target.value == "Select")
                     {
                         e.target.parentElement.querySelector("#submitButton").disabled= true
@@ -169,8 +171,9 @@ document.addEventListener("DOMContentLoaded",()=>
             })
         
         //display Slider    
-        document.getElementById("slider").addEventListener('click',()=>
+        document.getElementById("slider").addEventListener('click',(event)=>
             {
+                event.preventDefault();
                 if (document.getElementById("slider").checked == true)
                     {
                         document.querySelector(".slider.round").innerHTML = "Display"
@@ -191,7 +194,7 @@ document.addEventListener("DOMContentLoaded",()=>
         
         document.getElementById("submitButton").addEventListener("click",(event)=>
             {
-            
+                event.preventDefault();
                 const form = document.getElementById('popup');
                 const formData = new FormData(form);
                 console.log("Categories func",getSelectedCategories())
@@ -223,8 +226,9 @@ document.addEventListener("DOMContentLoaded",()=>
                             formData.set("time",dato.getTime())
                         }}
                 });
+                let response = fetch(`http://localhost:3000/item`, 
                 
-                let  response = fetch(`https://home-inventory-bml1.onrender.com/item`, 
+                //let  response = fetch(`https://home-inventory-bml1.onrender.com/item`, 
                     {
                         method:"PUT",
                         headers: 
@@ -236,11 +240,12 @@ document.addEventListener("DOMContentLoaded",()=>
         
                 // Log to console
                 console.log('Form Data:', JSON.stringify(formObject));
-                location.reload()
+                //location.reload()
         
             })
         document.getElementById("closeButton").addEventListener("click",(event)=>
         {
+            event.preventDefault();
         event.target.parentElement.style.display = "none"
         document.querySelectorAll("#hidden-table").forEach(elem=>{elem.style.opacity = 1})
         document.querySelectorAll("#items-wrapper").forEach(elem=>{elem.style.opacity = 1});
@@ -249,8 +254,8 @@ document.addEventListener("DOMContentLoaded",()=>
         console.log("Tried to close")    
         })
 
-        //let x = fetch("http://localhost:3000/item"
-        let x = fetch("https://home-inventory-bml1.onrender.com/item"
+        let x = fetch("http://localhost:3000/item"
+        //let x = fetch("https://home-inventory-bml1.onrender.com/item"
             
             
             ,{method:"Get",credentials:"include",headers:{"Cookie":document.cookie}})
@@ -565,7 +570,9 @@ document.addEventListener("DOMContentLoaded",()=>
                                         
                                         let x = e.target.parentElement.parentElement.querySelector("#id").textContent
                                         console.log(x)
-                                        fetch("https://home-inventory-bml1.onrender.com/item",{method:"Delete",headers: 
+                                    
+                                        fetch("http://localhost:3000/item",{method:"Delete",headers: 
+                                        //fetch("https://home-inventory-bml1.onrender.com/item",{method:"Delete",headers: 
                             {
                                 "Content-Type": "application/json"
                             },body:JSON.stringify({"id":x})}).then(()=>
@@ -578,7 +585,9 @@ document.addEventListener("DOMContentLoaded",()=>
                                         
                                         let x = e.target.parentElement.parentElement.parentElement.querySelector("#id").textContent
                                         console.log(x)
-                                        fetch("https://home-inventory-bml1.onrender.com/item",{method:"Delete",headers: 
+                                       
+                                        fetch("http://localhost:3000/item",{method:"Delete",headers: 
+                                        //fetch("https://home-inventory-bml1.onrender.com/item",{method:"Delete",headers: 
                             {
                                 "Content-Type": "application/json"
                             },body:JSON.stringify({"id":x})}).then(()=>
@@ -606,6 +615,7 @@ document.addEventListener("DOMContentLoaded",()=>
                                 console.log("Items Loaded")
                                 loadingScreen.style.display = "none";
                                 mainContent.style.display = "block";
+                                
                                                 
                                                
                         }  

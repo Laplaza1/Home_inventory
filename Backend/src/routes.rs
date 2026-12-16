@@ -1,5 +1,4 @@
 use axum_extra::extract::{CookieJar};
-
 use bson::{DateTime, Decimal128, Document};
 use base64::{engine::general_purpose, Engine as _};
 use ::cookie::{Cookie, Expiration, SameSite};
@@ -20,7 +19,7 @@ use axum::{
 };
 
 use core::panic;
-use std::{any::{type_name, type_name_of_val}, collections::HashMap, env, hash::{DefaultHasher, Hash, Hasher}, process::exit, time::{Duration, SystemTime}};
+use std::{any::{type_name, type_name_of_val}, collections::HashMap, env, hash::{DefaultHasher, Hash, Hasher}, println, process::exit, time::{Duration, SystemTime}};
 
 use mongodb::{
     bson::{doc, oid::ObjectId}, options::{ClientOptions, ResolverConfig}, Client, Collection
@@ -117,13 +116,14 @@ pub struct MicroUsero {
 #[derive(Debug, Serialize, Deserialize,Clone,Default)]
 pub struct User {
     
-    #[serde(rename = "_id", skip_serializing_if = "Option::is_none")]
-    pub id: Option<ObjectId>, // Optional ObjectId for _id
+    #[serde(rename = "_id")]
+    pub id: ObjectId, // Optional ObjectId for _id
     pub username: String,
     pub password:String,
     pub status: Option<i64>,
     pub title:Option<String>,
-    pub token:Option<i32>, 
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub token:Option<ObjectId>, 
     
 }
 
@@ -235,7 +235,7 @@ fn pull_token(header:CookieJar,key:&str)->String{
     //pulls token from headers
     return match header.get(key){
         Some(x)=>{x.value().to_string()},
-        _=>{error!("couldn't find key");"".to_string()}
+        _=>{error!("couldn't find key for token check user headers");"".to_string()}
 
     };
 
@@ -361,7 +361,7 @@ pub async fn create_user(headers:HeaderMap,State(state):State<AppState>,Json(pay
 
 
 
-    let user:User =  User { id: None, username: username.clone(), password: password.clone(),..Default::default()};
+    let user:User =  User { username: username.clone(), password: password.clone(),..Default::default()};
     
     user_data.insert_one(&user, None).await.ok();
     let user_id:mongodb::Cursor<User> = match user_data
@@ -381,7 +381,7 @@ pub async fn create_user(headers:HeaderMap,State(state):State<AppState>,Json(pay
     info!("Created user {:?} ",convert_user_id);
 
     let user_info1:UseroInfo = UseroInfo{ 
-                                            user_id: convert_user_id[0].id,
+                                            user_id: Some(convert_user_id[0].id),
                                             access: AccessLevel::User,
                                             home: home,
                                             email:email.clone(),
@@ -526,21 +526,19 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
 
 
     
-    let token =create_token(username.clone(), password.clone());
+
 
     let x =match db.find_one(doc! {"username":username, "password":password}, None).await{
         Ok(x)=>{match x {Some(x)=>{x},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}}},
-        Err(error)=>{error!("Error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
-        _=>{error!("Error:");return StatusCode::BAD_REQUEST.into_response()}
+        Err(error)=>{error!("Error finding user: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
+        _=>{error!("Unknown Error finding user:");return StatusCode::BAD_REQUEST.into_response()}
     };
     let y = match user_info.find_one(doc! {"user_id":x.id}, None).await{
         Ok(x)=>{match x {Some(x)=>{x},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}}},
-        Err(error)=>{error!("Error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
+        Err(error)=>{error!("Error finding user_info: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
         _=>{error!("Error: ");return StatusCode::BAD_REQUEST.into_response()}
     };
-    let token = create_jwt(x.id.as_ref()
-        .map(|id| id.to_hex())
-        .unwrap_or_else(|| "no_id".to_string()), x.status, x.title, &x.username, &y.home, Some(y.email), Some(y.phone_number), y.access.as_str(), 16);
+    let token = create_jwt(x.id.to_string(), x.status, x.title, &x.username, &y.home, Some(y.email), Some(y.phone_number), y.access.as_str(), 16);
 
     let mut header = HeaderMap::new();
     
@@ -553,7 +551,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
     let expires_at = SystemTime::now() + expires_in;
 
     
-   let mut cookier = Cookie::new("Session_ID", match x.id{Some(x)=>{x.to_string() },_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}});
+   let mut cookier = Cookie::new("Session_ID", match x.id{(x)=>{x.to_string() },_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}});
         cookier.set_expires(Expiration::DateTime(expires_at.into()));
         cookier.set_secure(true);
         cookier.set_same_site(SameSite::None);
@@ -561,7 +559,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
         cookier.set_path("/");
      header.append(SET_COOKIE, match cookier.to_string().parse(){
         Ok(x)=>{x},
-        Err(error)=>{error!("Error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
+        Err(error)=>{error!("Error header append: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
         _=>{error!("Error handling header");return StatusCode::BAD_REQUEST.into_response()}
     });
 
@@ -586,10 +584,10 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
     info!("jwt_cookie to hex: {} ",encoded);
 
     
-    info!("hwt {:?}",jwt_cookie);
+    info!("token {:?}",jwt_cookie);
 
 
-    let mut cookier2 = Cookie::new("gsI", match x.id{Some(x)=>{x.to_string()},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}});
+    let mut cookier2 = Cookie::new("gsI", match x.id{(x)=>{x.to_string()},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}});
         cookier2.set_expires(Expiration::DateTime(expires_at.into()));
         cookier2.set_secure(true);
         cookier2.set_same_site(SameSite::None);
@@ -607,7 +605,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
             return (StatusCode::EXPECTATION_FAILED , format!("Failed to update logon {}", x)).into_response()
         );
     curser.ok();
-    info!("{:?}",match x.id{Some(x)=>{x.to_string()},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}});
+    info!("{:?}",match x.id{(x)=>{x.to_string()},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}});
     
     info!("{:?}",header);
     
@@ -617,7 +615,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
     
 
 
-    return (StatusCode::OK,header,Json(json!({"user_id":match x.id{Some(x)=>{x.to_string()},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}}}))).into_response()
+    return (StatusCode::OK,header,Json(json!({"user_id":match x.id{(x)=>{x.to_string()},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}}}))).into_response()
     
     
 
@@ -640,9 +638,11 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
 pub async fn get_item(State(state):State<AppState>,headers:HeaderMap)->Response<Body>{
     info!("Headers: {:?}",&headers.clone());
     let ab =pull_token(CookieJar::from_headers(&headers.clone()),"Session_ID");
-    let home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
+    let home ="home1".to_string(); ///pull_token(CookieJar::from_headers(&headers.clone()), "token");
     let token = ab.len()>0;
-    info!("Token exists: {}",token);
+    // info!("Token exists: {}",token);
+    // info!("home exists: {}",home);
+    //println!("{}",home);
     if token==false {
 
         return (StatusCode::FORBIDDEN,"User isnt logged in").into_response()
@@ -662,7 +662,7 @@ pub async fn get_item(State(state):State<AppState>,headers:HeaderMap)->Response<
         .map_err(|x|(StatusCode::EXPECTATION_FAILED , format!("Failed to create client: {}", x.kind)))
         {
             Ok(x)=>{x},
-            Err(error)=>{error!("error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
+            Err(error)=>{error!("error @ mapping item: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
             _=>{error!("Error get items");return StatusCode::BAD_REQUEST.into_response()}
         };
 
@@ -672,7 +672,7 @@ pub async fn get_item(State(state):State<AppState>,headers:HeaderMap)->Response<
                                 .await
                                 {Ok(x)=>{x},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}};
     
-
+    println!("Items: {:?}",items);
     
     // Build the response with the cookie
     
@@ -1091,7 +1091,7 @@ pub async fn create_recipe(headers:HeaderMap,State(state):State<AppState>,Json(p
 
 pub async fn get_recipes(State(state):State<AppState>,headers:HeaderMap)->Response<Body>{
 
-    let home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
+    let home ="home1".to_string(); //pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
     info!("Headers{:?}",&headers.clone());
     let token = check_token(CookieJar::from_headers(&headers.clone()),"Session_ID");
     info!("Token exists {}",token);
@@ -1121,8 +1121,8 @@ pub async fn get_recipes(State(state):State<AppState>,headers:HeaderMap)->Respon
                                     .map_err(|x|{(StatusCode::EXPECTATION_FAILED,format!("Error: {} happend when creating item",x.kind)).into_response()}){Ok(x)=>{x},_=>{error!("error");exit(1)}};
 
     
-
-    info!{"{:?}",end_time}
+    println!("{:?}",items);
+    info!{"get_recipes took {:?} to complete",end_time}
 
     return Json(items).into_response();
 }
@@ -1394,7 +1394,7 @@ pub async fn show_cookies(jar: CookieJar) -> impl IntoResponse {
 pub async fn handle_client()->Client{
     let client_uri =match env::var("MONGODB_URI")
         .map_err(|_| (StatusCode::INTERNAL_SERVER_ERROR, "Missing MONGODB_URI".to_string()))
-        {Ok(x)=>{x},_=>{error!("error");exit(1)}};
+        {Ok(x)=>{x},_=>{error!("error");println!("{}","\x1B[1mCouldn't connect to DB \x1B[0m");exit(1)}};
 
     let mut options = match ClientOptions::parse_with_resolver_config(&client_uri, ResolverConfig::cloudflare())
         .await
