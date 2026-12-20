@@ -311,7 +311,7 @@ pub async fn check_item(State(state):State<AppState>)->HashMap<&'static str, u64
     for i in item_name{
 
         //Counts documents by filters
-        let data = match item_data.count_documents(doc! {"category":doc! { "$elemMatch": { "$eq": i } }}, None).await.ok(){Some(x)=>{x},_=>{error!("error");std::process::exit(1)}};
+        let data = match item_data.count_documents(doc! {"category":doc! { "$elemMatch": { "$eq": i } }}, None).await.ok(){Some(x)=>{x},_=>{error!("error getting item data");std::process::exit(1)}};
         item_counter.insert(i, data);
     }
 
@@ -468,7 +468,7 @@ pub async fn change_user(headers:HeaderMap,State(state):State<AppState>, Json(pa
 
             Ok(x)=>{x},
             Err(error)=>{error!("Error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
-            _=>{error!("Couldn't create collection of Users");return StatusCode::BAD_REQUEST.into_response()}
+        
         };
     
 
@@ -534,12 +534,12 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
     let x =match db.find_one(doc! {"username":username, "password":password}, None).await{
         Ok(x)=>{match x {Some(x)=>{x},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}}},
         Err(error)=>{error!("Error finding user: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
-        _=>{error!("Unknown Error finding user:");return StatusCode::BAD_REQUEST.into_response()}
+        
     };
     let y = match user_info.find_one(doc! {"user_id":x.id}, None).await{
         Ok(x)=>{match x {Some(x)=>{x},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}}},
         Err(error)=>{error!("Error finding user_info: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
-        _=>{error!("Error: ");return StatusCode::BAD_REQUEST.into_response()}
+        
     };
     let token = create_jwt(x.id.to_string(), x.status, x.title, &x.username, &y.home, Some(y.email), Some(y.phone_number), y.access.as_str(), 16);
 
@@ -554,7 +554,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
     let expires_at = SystemTime::now() + expires_in;
 
     
-   let mut cookier = Cookie::new("Session_ID", match x.id{(x)=>{x.to_string() },_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}});
+   let mut cookier = Cookie::new("Session_ID", match x.id{x=>{x.to_string() },});
         cookier.set_expires(Expiration::DateTime(expires_at.into()));
         cookier.set_secure(true);
         cookier.set_same_site(SameSite::None);
@@ -563,7 +563,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
      header.append(SET_COOKIE, match cookier.to_string().parse(){
         Ok(x)=>{x},
         Err(error)=>{error!("Error header append: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
-        _=>{error!("Error handling header");return StatusCode::BAD_REQUEST.into_response()}
+       
     });
 
     info!("Session_ID {:?}",cookier);  
@@ -579,7 +579,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
         {
         Ok(x)=>{x},
         Err(error)=>{error!("error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
-        _=>{error!("Error: ");return StatusCode::BAD_REQUEST.into_response()}
+        
         });
 
     let encoded = hex::encode(y.home.clone());
@@ -590,7 +590,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
     info!("token {:?}",jwt_cookie);
 
 
-    let mut cookier2 = Cookie::new("gsI", match x.id{(x)=>{x.to_string()},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}});
+    let mut cookier2 = Cookie::new("gsI", match x.id{x=>{x.to_string()}});
         cookier2.set_expires(Expiration::DateTime(expires_at.into()));
         cookier2.set_secure(true);
         cookier2.set_same_site(SameSite::None);
@@ -608,7 +608,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
             return (StatusCode::EXPECTATION_FAILED , format!("Failed to update logon {}", x)).into_response()
         );
     curser.ok();
-    info!("{:?}",match x.id{(x)=>{x.to_string()},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}});
+    info!("{:?}",match x.id{x=>{x.to_string()}});
     
     info!("{:?}",header);
     
@@ -618,7 +618,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
     
 
 
-    return (StatusCode::OK,header,Json(json!({"user_id":match x.id{(x)=>{x.to_string()},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}}}))).into_response()
+    return (StatusCode::OK,header,Json(json!({"user_id":match x.id{x=>{x.to_string()},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}}}))).into_response()
     
     
 
@@ -666,7 +666,7 @@ pub async fn get_item(State(state):State<AppState>,headers:HeaderMap)->Response<
         {
             Ok(x)=>{x},
             Err(error)=>{error!("error @ mapping item: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
-            _=>{error!("Error get items");return StatusCode::BAD_REQUEST.into_response()}
+            
         };
 
     
@@ -711,7 +711,7 @@ pub async fn specific_item()->Result<Json<Vec<Item>>,(StatusCode,String)>{
         .map_err(|x|(StatusCode::EXPECTATION_FAILED , format!("Failed to create client: {}", x))){
             Ok(x)=>{x},
             Err(error)=>{error!("error: {:?}",error);exit(1)},
-            _=>{error!("Couldn't create collection of items");exit(1)}
+            
         };
 
      let items:Vec<Item> = curser.try_collect().await.map_err(|x|{(StatusCode::EXPECTATION_FAILED,format!("Error: {} happend when creating item",x))})?;
@@ -1402,7 +1402,7 @@ pub async fn handle_client()->Client{
     let mut options = match ClientOptions::parse_with_resolver_config(&client_uri, ResolverConfig::cloudflare())
         .await
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Failed to parse client options: {}", e.kind)))
-        {Ok(x)=>{x},_=>{error!("error");exit(1)}};
+        {Ok(x)=>{x},_=>{error!("error finding client");exit(1)}};
     options.min_pool_size = Some(2);
     options.max_pool_size = Some(10);
     options.server_selection_timeout = Some(std::time::Duration::from_secs(5));
@@ -1410,7 +1410,7 @@ pub async fn handle_client()->Client{
     
     let client = match Client::with_options(options)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR,  format!("Failed to create client: {}", e.kind)))
-        {Ok(x)=>{x},_=>{error!("error");exit(1)}};
+        {Ok(x)=>{x},_=>{error!("error settubg client with options");exit(1)}};
     
     return client
 }
