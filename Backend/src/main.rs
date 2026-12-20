@@ -36,7 +36,7 @@ async fn setup_cron(state: Arc<AppState>)-> JobScheduler {
         Box::pin(async move {
 
             println!("Running scheduled task for :{}",<std::option::Option<std::string::String> as Clone>::clone(&state.service).unwrap());
-            let test_url = format!("{:?}/test",std::env::var("RENDER_EXTERNAL_URL").ok());
+            let test_url = format!("{:?}/test",std::env::var("RENDER_EXTERNAL_URL").ok().unwrap());
             
             match reqwest::Client::new().get( test_url).send().await 
                 {
@@ -124,7 +124,7 @@ async fn main() {
     .route("/user/{user_id}", get(check_user)).with_state(state.clone())
     .route("/user",put(change_user)).with_state(state.clone())
     .route("/user/{user_id}",delete(delete_user)).with_state(state.clone())
-    
+    .route("/", get(|| async { axum::http::StatusCode::OK }))
 
     
     .route("/pending",post(create_pending)).with_state(state.clone())
