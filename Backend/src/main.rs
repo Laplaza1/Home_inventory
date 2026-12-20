@@ -88,6 +88,7 @@ async fn main() {
             _=>{"3000".to_string()}
         };
 
+    println!("Port: {}",port.clone());
     let cfg = GovernorConfigBuilder::default()
         .with_extractor(PeerIp::default())
         .expect_connect_info()
