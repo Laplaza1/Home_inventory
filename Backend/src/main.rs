@@ -13,12 +13,56 @@ use axum::{
 };
 use std::{env, sync::Arc};
 use dotenv::dotenv;
+use tokio_cron_scheduler::{Job, JobScheduler};
+
+
 
 mod routes;
 use routes::{*};
 use log::{*};
 mod Auth;
 use Auth::{*};
+
+
+async fn setup_cron(state: Arc<AppState>)-> JobScheduler {
+
+    let sched = JobScheduler::new().await.expect("Failed to create scheduler");
+
+    let job_state = Arc::clone(&state);
+
+    let job = Job::new_async("0 */14 * * * *", move |_uuid,_lock|{
+
+        let state = Arc::clone(&job_state);
+
+        Box::pin(async move {
+
+            println!("Running scheduled task for :{}",<std::option::Option<std::string::String> as Clone>::clone(&state.service).unwrap());
+            let test_url = format!("{:?}/test",std::env::var("RENDER_EXTERNAL_URL").ok());
+            
+            match reqwest::Client::new().get( test_url).send().await 
+                {
+               
+                    Ok(res)=>println!("Keep-alive ping: {}",res.status()),
+                    Err(err)=>eprintln!("Keep-alive ping failed: {}",err)
+
+                } 
+        })
+    })
+    .expect("Failed to create cron job");
+
+    sched.add(job).await.expect("failed to add job");
+    sched
+
+
+}
+
+
+
+
+
+
+
+
 
 #[tokio::main]
 async fn main() {
@@ -37,6 +81,9 @@ async fn main() {
     info!("Application Starting up ");
     test_jwt_().await;
     
+    
+
+
     let cfg = GovernorConfigBuilder::default()
         .with_extractor(PeerIp::default())
         .expect_connect_info()
@@ -53,7 +100,7 @@ async fn main() {
     ];
 
     let cliento = handle_client().await;
-    let state = AppState { client: Arc::new(cliento) };
+    let state = AppState { client: Arc::new(cliento),service: Option::Some("heartbeat".to_string()) };
     //let allowed_origins:[tower_http::cors::AllowOrigin;2] = ["http://localhost".parse().unwrap(),"http://127.0.0.1:5500".parse().unwrap()];
     let cors = CorsLayer::new()
         .allow_methods([Method::GET, Method::POST,Method::PUT,Method::DELETE]) // Allow GET and POST
@@ -61,7 +108,10 @@ async fn main() {
         .allow_headers([axum::http::header::CONTENT_TYPE,axum::http::header::COOKIE])
         .allow_credentials(true);
 
-    
+    let scheduler = setup_cron(Arc::clone(&&Arc::new(state.clone()))).await;
+    scheduler.start().await.expect("Failed to start scheduler");
+
+
     let app = Router::new()
 
     //User

@@ -198,7 +198,10 @@ pub struct Token{
 #[derive(Clone)]
 pub struct AppState {
     pub client: Arc<Client>,
+
+    pub service: Option<String>
 }
+
 
 fn calculate_hash<T: Hash>(t: &T) -> u64 {
     let mut hasher = DefaultHasher::new();

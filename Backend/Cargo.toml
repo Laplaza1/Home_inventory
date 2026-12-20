@@ -35,3 +35,4 @@ log = "0.4.33"
 simple-logging = "2.0.2"
 jsonwebtoken = { version = "11.0.0", features = ["rust_crypto"]}
 axum-governor = "2.1.2"
+tokio-cron-scheduler = "0.15.1"
