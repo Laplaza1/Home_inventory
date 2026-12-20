@@ -85,7 +85,7 @@ async fn main() {
     let port = match env::var("PORT").ok()
         {
             Some(x)=>{x},
-            _=>{"3000".to_string()}
+            _=>{"10000".to_string()}
         };
 
     println!("Port: {}",port.clone());
