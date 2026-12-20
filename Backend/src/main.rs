@@ -70,7 +70,7 @@ async fn main() {
         match env::var("LOG_FILE")
             {
                 Ok(x)=>{println!("Log File found");x},
-                Err(error)=>{error!("{error}@ finding log file! ");std::process::exit(100)},
+                Err(error)=>{error!("{error}@ finding log file! ");"app.log".to_string()},
 
             }, LevelFilter::Info)
                 {
