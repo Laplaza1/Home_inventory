@@ -258,15 +258,15 @@ pub async fn find_home(token:String,state:AppState)->String{
                                                                                                 )
                                                                                                 {
                                                                                                     Ok(x)=>{x},
-                                                                                                    _=>{println!("Can't parse str");std::process::exit(1)}
+                                                                                                    _=>{println!("Can't parse str");std::process::exit(2)}
                                                                                                 
                                                                                                 }
                                                                     }, None)
                                             .await
                                             {
                                                 Ok(Some(x))=>{x},
-                                                Err(error)=>{println!("{}",error);std::process::exit(1)},
-                                                _=>{println!("No user info");std::process::exit(1)}
+                                                Err(error)=>{println!("{}",error);std::process::exit(3)},
+                                                _=>{println!("No user info");std::process::exit(4)}
                                             };
 
     let duration = start.elapsed();
@@ -311,7 +311,7 @@ pub async fn check_item(State(state):State<AppState>)->HashMap<&'static str, u64
     for i in item_name{
 
         //Counts documents by filters
-        let data = match item_data.count_documents(doc! {"category":doc! { "$elemMatch": { "$eq": i } }}, None).await.ok(){Some(x)=>{x},_=>{println!("error getting item data");std::process::exit(1)}};
+        let data = match item_data.count_documents(doc! {"category":doc! { "$elemMatch": { "$eq": i } }}, None).await.ok(){Some(x)=>{x},_=>{println!("error getting item data");std::process::exit(5)}};
         item_counter.insert(i, data);
     }
 
@@ -710,7 +710,7 @@ pub async fn specific_item()->Result<Json<Vec<Item>>,(StatusCode,String)>{
         .await
         .map_err(|x|(StatusCode::EXPECTATION_FAILED , format!("Failed to create client: {}", x))){
             Ok(x)=>{x},
-            Err(error)=>{println!("error: {:?}",error);exit(1)},
+            Err(error)=>{println!("error: {:?}",error);exit(6)},
             
         };
 
@@ -941,7 +941,7 @@ pub async fn pull_data(headers:HeaderMap,State(state):State<AppState>)->Response
 
 
     
-    let items:Vec<Document> =match curser.try_collect().await.map_err(|x|{(StatusCode::EXPECTATION_FAILED,format!("Error: {} happend when creating item",x.kind))}){Ok(x)=>{x},_=>{println!("error");exit(1)}};
+    let items:Vec<Document> =match curser.try_collect().await.map_err(|x|{(StatusCode::EXPECTATION_FAILED,format!("Error: {} happend when creating item",x.kind))}){Ok(x)=>{x},_=>{println!("error");exit(7)}};
     let duration = time.elapsed();
     info!("pull_data took {:?}",duration);
     return Json(items).into_response()
@@ -971,7 +971,7 @@ pub async fn pull_specific_data(headers:HeaderMap,Path(id): Path<String>,State(s
 
 
     let duration =start.elapsed();
-    let items:Vec<Document> = match curser.try_collect().await.map_err(|x|{(StatusCode::EXPECTATION_FAILED,format!("Error: {} happend when creating item",x))}){Ok(x)=>{x},_=>{println!("error");exit(1)}};
+    let items:Vec<Document> = match curser.try_collect().await.map_err(|x|{(StatusCode::EXPECTATION_FAILED,format!("Error: {} happend when creating item",x))}){Ok(x)=>{x},_=>{println!("error");exit(8)}};
     info!("Pulling specific data took {:#?}",duration);
     
     return Json(items).into_response()
@@ -1038,30 +1038,30 @@ pub async fn create_recipe(headers:HeaderMap,State(state):State<AppState>,Json(p
                                                         match x.trim_matches('"').parse::<String>()
                                                                                                     {
                                                                                                         Ok(x)=>{x}
-                                                                                                        ,_=>{println!("error");exit(1)}
+                                                                                                        ,_=>{println!("error");exit(9)}
                                                                                                     }
                                                                         }
-                                                    _=>{println!("line 1044");panic!("{:#?}", exit(1))}
+                                                    _=>{println!("line 1044");panic!("{:#?}", exit(0))}
                                                 },
                                             "quantity":match &f[1]
                                                 {
 
                                                     Value::String(x)=> {match x.parse::<i64>(){
                                                         Ok(x)=>{x},
-                                                        Err(error)=>{println!("Error: {:?}",error);exit(1)},
-                                                        _=>{println!("Error: ");exit(1)}
+                                                        Err(error)=>{println!("Error: {:?}",error);exit(11)},
+                                                        _=>{println!("Error: ");exit(12)}
                                                     }},
                                                     Value::Number(x) => {match x.as_i64(){
                                                         Some(x)=>{x},
-                                                        _=>{println!("Error: ");exit(1)}
+                                                        _=>{println!("Error: ");exit(13)}
                                                     }},
-                                                    _ => {println!("line 1058");panic!("{:#?}", exit(1))}
+                                                    _ => {println!("line 1058");panic!("{:#?}", exit(14))}
                         
                                                 },
                                             "method_of_measure":match &f[2] 
                                                 {
-                                                    Value::String(x)=>{match x.trim_matches('"').parse::<String>(){Ok(x)=>{x},_=>{println!("error");exit(1)}}},
-                                                    _=>{println!("line 1064");panic!("{:#?}",exit(1))}
+                                                    Value::String(x)=>{match x.trim_matches('"').parse::<String>(){Ok(x)=>{x},_=>{println!("error");exit(15)}}},
+                                                    _=>{println!("line 1064");panic!("{:#?}",exit(16))}
                                                 },
                                         }).collect();
                                         
@@ -1121,7 +1121,7 @@ pub async fn get_recipes(State(state):State<AppState>,headers:HeaderMap)->Respon
     let items:Vec<Document> = match curser
                                     .try_collect()
                                     .await
-                                    .map_err(|x|{(StatusCode::EXPECTATION_FAILED,format!("Error: {} happend when creating item",x.kind)).into_response()}){Ok(x)=>{x},_=>{println!("error");exit(1)}};
+                                    .map_err(|x|{(StatusCode::EXPECTATION_FAILED,format!("Error: {} happend when creating item",x.kind)).into_response()}){Ok(x)=>{x},_=>{println!("error");exit(17)}};
 
     
     println!("{:?}",items);
@@ -1397,12 +1397,12 @@ pub async fn show_cookies(jar: CookieJar) -> impl IntoResponse {
 pub async fn handle_client()->Client{
     let client_uri =match env::var("MONGODB_URI")
         .map_err(|_| (StatusCode::INTERNAL_SERVER_ERROR, "Missing MONGODB_URI".to_string()))
-        {Ok(x)=>{x},_=>{println!("error");println!("{}","\x1B[1mCouldn't connect to DB \x1B[0m");exit(1)}};
+        {Ok(x)=>{x},_=>{println!("error");println!("{}","\x1B[1mCouldn't connect to DB \x1B[0m");exit(18)}};
 
     let mut options = match ClientOptions::parse_with_resolver_config(&client_uri, ResolverConfig::cloudflare())
         .await
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Failed to parse client options: {}", e.kind)))
-        {Ok(x)=>{x},_=>{println!("error finding client");exit(1)}};
+        {Ok(x)=>{x},_=>{println!("error finding client");exit(19)}};
     options.min_pool_size = Some(2);
     options.max_pool_size = Some(10);
     options.server_selection_timeout = Some(std::time::Duration::from_secs(5));
@@ -1410,7 +1410,7 @@ pub async fn handle_client()->Client{
     
     let client = match Client::with_options(options)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR,  format!("Failed to create client: {}", e.kind)))
-        {Ok(x)=>{x},_=>{println!("error settubg client with options");exit(1)}};
+        {Ok(x)=>{x},_=>{println!("error settubg client with options");exit(20)}};
     
     return client
 }
