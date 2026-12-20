@@ -450,7 +450,7 @@ pub async fn change_user(headers:HeaderMap,State(state):State<AppState>, Json(pa
 
      let user: String=match payload.get("user_id") {
         Some(Value::String(x))=>{x.to_string()},
-        _ => {panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))} 
+        _ => {println!("line 453");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))} 
     };
     let user_token = CookieJar::from_headers(&headers);
     let token = match user_token
@@ -517,14 +517,14 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
 
     let username:String = match payload.get("username"){
         Some(Value::String(x))=>{x.to_string()},
-         _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+         _=>{println!("line 520");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
     
     };
 
 
     let password:String = match payload.get("password"){
         Some(Value::String(x))=>{x.to_string()},
-        _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+        _=>{println!("line 527");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
     };
 
 
@@ -738,20 +738,20 @@ pub async fn insert_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
     let item_name: String = match payload.get("name")
         {
             Some(Value::String(x))=>{x.to_string()},
-            _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _=>{println!("line 741");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
 
         };
     let category:Vec<String> = match payload.get("categories") {
         Some(Value::String(s))=>{let x = vec![s.to_string()];x},
         Some(Value::Array(s))=>{let arrayer:Vec<String>= s.iter().map(|x|x.to_string()).collect(); arrayer},
-        _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}      
+        _=>{println!("line 747");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}      
     };
     
     let quantity:  i64 = match payload.get("amount")
         {
             Some(Value::String(x))=>{match x.parse::<i64>(){Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}},
             Some(Value::Number(x))=>{match x.as_i64(){Some(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}}
-            _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _=>{println!("line 754");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
 
         };
     
@@ -759,14 +759,14 @@ pub async fn insert_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
     let method_measure: String = match payload.get("method of measure")
         {
             Some(Value::String(x))=>{x.to_string()}
-            _ =>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _ =>{println!("line 762");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
 
         };
     let unit_price:Decimal128 =match payload.get("price")
         {
             Some(Value::String(x))=>{match x.parse::<Decimal128>(){Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}},
             Some(Value::Number(x))=>{match x.to_string().parse::<Decimal128>(){Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}},
-            _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _=>{println!("line 769");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
         
         };
 
@@ -775,7 +775,7 @@ pub async fn insert_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
          Some(x)=>{bson::DateTime::from_millis(x)},
          _ => {return (StatusCode::NOT_FOUND,"Wrong input".to_string()).into_response()}   
         }}
-        _ =>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+        _ =>{println!("line 778");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
     };
 
     let newo_item :Document= doc! {"item_name":item_name,"category":category,"quantity":quantity,"method_measure":method_measure,"unit_price":unit_price,"date":date,"home":home};
@@ -805,26 +805,26 @@ pub async fn change_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
     let _home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
     let item_id: String=match payload.get("id") {
         Some(Value::String(x))=>{x.to_string()},
-        _ => {panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))} 
+        _ => {println!("line 808");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))} 
     };
     let item_name: String = match payload.get("name")
         {
             Some(Value::String(x))=>{x.to_string()},
-            _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _=>{println!("line 813");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
 
         };
 
     let category:Vec<String> = match payload.get("categories") {
         Some(Value::String(s))=>{let x=vec![s.to_string()];x},
         Some(Value::Array(s))=>{let arrayer:Vec<String>= s.iter().map(|x|x.to_string()).collect(); arrayer},
-        _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}      
+        _=>{println!("line 820");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}      
     };
     
     let quantity:  i64 = match payload.get("amount")
         {
             Some(Value::String(x))=>{match x.parse::<i64>(){Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}},
             Some(Value::Number(x))=>{match x.as_i64(){Some(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}}
-            _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _=>{println!("line 827");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
 
         };
     
@@ -834,7 +834,7 @@ pub async fn change_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
         {
            Some(Value::String(x))=>{match x.parse::<i64>(){Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}},
            Some(Value::Number(x))=>{match x.as_i64(){Some(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}}
-           _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+           _=>{println!("line 837");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
         };
     
     //.and_then(|x|Some(x.as_i64())){
@@ -842,7 +842,7 @@ pub async fn change_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
     let method_measure: String = match payload.get("method of measure")
         {
             Some(Value::String(x))=>{x.to_string()}
-            _ =>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _ =>{println!("line 845");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
 
         };
     let unit_price:Decimal128 =match payload.get("price")
@@ -857,7 +857,7 @@ pub async fn change_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
                                                                                     Ok(x)=>{x},
                                                                                     _=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}
                                                                                 }},
-            _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _=>{println!("line 860");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
         
         };
     info!("Method of measure: {:#?}",method_measure);
@@ -866,9 +866,9 @@ pub async fn change_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
     let date:DateTime=  match payload.get("time") {
         Some(Value::Number(x))=>{match x.as_i64() {
          Some(x)=>{bson::DateTime::from_millis(x)},
-         _ => {panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}   
+         _ => {println!("line 869");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}   
         }}
-        _ =>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+        _ =>{println!("line 871");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
     };
     info!("{:#?}",item_id);
     let _token = payload.get("token");
@@ -905,7 +905,7 @@ pub async fn delete_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
     let item_id: String= match payload.get("id")
         {
             Some(Value::String(x))=>{x.to_string()},
-            _ =>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _ =>{println!("line 908");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
 
         };
     
@@ -987,7 +987,7 @@ pub async fn create_recipe(headers:HeaderMap,State(state):State<AppState>,Json(p
             let steps:Vec<String> = match payload.get("steps") 
             {
                 Some(Value::Array(x))=>{info!("{:#?}",x);let ab = x.iter().map(|f|f.to_string()).collect();ab},
-                _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find steps".to_string()))}
+                _=>{println!("line 990");panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find steps".to_string()))}
             };
 
             let cooktime:i64 = match payload.get("time_to_cook")
@@ -1007,12 +1007,12 @@ pub async fn create_recipe(headers:HeaderMap,State(state):State<AppState>,Json(p
                                                                         return StatusCode::BAD_REQUEST.into_response()
                                                                         }
                                                                 }},
-                    _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find time to cook".to_string()))}
+                    _=>{println!("Line 1010");panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find time to cook".to_string()))}
                 };
             let description:String = match payload.get("description")
                 {
                     Some(Value::String(s))=>{s.to_string()}
-                    _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find description".to_string()))}
+                    _=>{println!("line 1015");panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find description".to_string()))}
 
                 };
            
@@ -1022,7 +1022,7 @@ pub async fn create_recipe(headers:HeaderMap,State(state):State<AppState>,Json(p
                 "recipe_name": match payload.get("recipe_name") 
                     {
                         Some(Value::String(x))=>{x.to_string()},
-                        _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find recipe_name".to_string()))}
+                        _=>{println!("Line 1025");panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find recipe_name".to_string()))}
 
 
                     },
@@ -1041,7 +1041,7 @@ pub async fn create_recipe(headers:HeaderMap,State(state):State<AppState>,Json(p
                                                                                                         ,_=>{println!("error");exit(1)}
                                                                                                     }
                                                                         }
-                                                    _=>{panic!("{:#?}", exit(1))}
+                                                    _=>{println!("line 1044");panic!("{:#?}", exit(1))}
                                                 },
                                             "quantity":match &f[1]
                                                 {
@@ -1055,19 +1055,19 @@ pub async fn create_recipe(headers:HeaderMap,State(state):State<AppState>,Json(p
                                                         Some(x)=>{x},
                                                         _=>{println!("Error: ");exit(1)}
                                                     }},
-                                                    _ => {panic!("{:#?}", exit(1))}
+                                                    _ => {println!("line 1058");panic!("{:#?}", exit(1))}
                         
                                                 },
                                             "method_of_measure":match &f[2] 
                                                 {
                                                     Value::String(x)=>{match x.trim_matches('"').parse::<String>(){Ok(x)=>{x},_=>{println!("error");exit(1)}}},
-                                                    _=>{panic!("{:#?}",exit(1))}
+                                                    _=>{println!("line 1064");panic!("{:#?}",exit(1))}
                                                 },
                                         }).collect();
                                         
                                         ab
                                 }
-                    _ =>  {panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find vec".to_string()).into_response())},
+                    _ =>  {println!("Line 1070");panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find vec".to_string()).into_response())},
                 },
                 "steps": steps,
                 "time_to_cook":cooktime,
