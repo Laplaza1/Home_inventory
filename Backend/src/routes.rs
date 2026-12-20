@@ -1,6 +1,6 @@
 use axum_extra::extract::{CookieJar};
 use bson::{DateTime, Decimal128, Document};
-use base64::{engine::general_purpose, Engine as _};
+use base64::Engine as _;
 use ::cookie::{Cookie, Expiration, SameSite};
 use log::{*};
 use crate::Auth::*;
@@ -15,11 +15,11 @@ use serde_json::{
 
 // use rand::{Rng};
 use axum::{
-    body::Body, debug_handler, extract::{ws::close_code::STATUS, Path, State}, http::{header::{self, COOKIE, SET_COOKIE}, HeaderMap, HeaderValue, Method, Response, StatusCode}, response::{self, IntoResponse, Json}, routing::{delete, get, post, put}, Router
+    body::Body, extract::{Path, State}, http::{header::SET_COOKIE, HeaderMap, Response, StatusCode}, response::{IntoResponse, Json}
 };
 
 use core::panic;
-use std::{any::{type_name, type_name_of_val}, collections::HashMap, env, hash::{DefaultHasher, Hash, Hasher}, println, process::exit, time::{Duration, SystemTime}};
+use std::{collections::HashMap, env, hash::{DefaultHasher, Hash, Hasher}, println, process::exit, time::{Duration, SystemTime}};
 
 use mongodb::{
     bson::{doc, oid::ObjectId}, options::{ClientOptions, ResolverConfig}, Client, Collection
@@ -420,7 +420,7 @@ pub async fn create_user(headers:HeaderMap,State(state):State<AppState>,Json(pay
 }
 
 
-pub async fn check_user(State(state):State<AppState>,headers:HeaderMap)->Response<Body>{
+pub async fn check_user(State(_state):State<AppState>,headers:HeaderMap)->Response<Body>{
     
     info!("Header {:?}",headers);
 
@@ -802,7 +802,7 @@ pub async fn change_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
 
     
     info!("Payload: {:#?}",payload);
-    let home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
+    let _home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
     let item_id: String=match payload.get("id") {
         Some(Value::String(x))=>{x.to_string()},
         _ => {panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))} 
@@ -901,7 +901,7 @@ pub async fn change_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
 }
 
 pub async fn delete_item(headers:HeaderMap,State(state):State<AppState>,Json(payload): Json<serde_json::Value>)->Result<Json<Value>,(StatusCode,String)>{
-    let home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
+    let _home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
     let item_id: String= match payload.get("id")
         {
             Some(Value::String(x))=>{x.to_string()},
@@ -926,7 +926,7 @@ pub async fn delete_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
 }
 
 pub async fn pull_data(headers:HeaderMap,State(state):State<AppState>)->Response<Body>{
-    let home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
+    let _home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
     let time = Instant::now();
     let data:Collection<Document> = state.client.database("test").collection("change");
     let curser = match data
@@ -952,7 +952,7 @@ pub async fn pull_data(headers:HeaderMap,State(state):State<AppState>)->Response
 
 pub async fn pull_specific_data(headers:HeaderMap,Path(id): Path<String>,State(state):State<AppState>)->Response<Body>{
     
-    let home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
+    let _home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
     let start = Instant::now();
     let _object_id = ObjectId::parse_str(id.as_str()).map_err(|x|(StatusCode::INTERNAL_SERVER_ERROR, format!("Failed to create client: {}", x))).ok();
     let find_item = doc!{"item":id};
@@ -1132,9 +1132,9 @@ pub async fn get_recipes(State(state):State<AppState>,headers:HeaderMap)->Respon
 
 
 
-pub async fn send_notification(headers:HeaderMap,State(state):State<AppState>,Json(payload): Json<serde_json::Value>)->Response<Body>{
+pub async fn send_notification(headers:HeaderMap,State(_state):State<AppState>,Json(payload): Json<serde_json::Value>)->Response<Body>{
 
-    let home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
+    let _home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
     let raw = match payload.get("message"){Some(x)=>{x.to_string()},_=>{error!("error");return StatusCode::BAD_REQUEST.into_response()}};
     let messageo = raw.replace("\\n", "\n");
 
@@ -1188,7 +1188,7 @@ pub async fn send_notification(headers:HeaderMap,State(state):State<AppState>,Js
 // }
 
 
-pub async fn create_pending(headers:HeaderMap,State(state):State<AppState>,Json(payload): Json<serde_json::Value>)->Response<Body>{
+pub async fn create_pending(_headers:HeaderMap,State(state):State<AppState>,Json(payload): Json<serde_json::Value>)->Response<Body>{
     
     let data:Collection<Pending> = state.client.database("test").collection("pending");
 

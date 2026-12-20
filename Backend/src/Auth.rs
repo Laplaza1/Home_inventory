@@ -1,16 +1,12 @@
-use std::{format, print, println};
+use std::format;
 use dotenv::dotenv;
 use std::env;
-use reqwest::{Method, Request, Url};
-use serde_json::json;
-use reqwest::Client;
 use jsonwebtoken::{
     decode, encode, Algorithm, DecodingKey, EncodingKey, Header, Validation,
 };
 use log::*;
 use chrono::{Duration, Utc};
 use serde::{Deserialize, Serialize};
-use bson::oid::ObjectId;
 
 
 #[derive(Debug, Serialize, Deserialize, Clone)]

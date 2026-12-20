@@ -3,10 +3,9 @@ use axum_governor::{GovernorLayer, Quota, nz};
 use real::RealIpLayer;
 use axum::{routing::get, Router};
 use axum_governor::{GovernorConfigBuilder, PeerIp};
-use lazy_limit::{init_rate_limiter, Duration as dur, RuleConfig};
 
 use tower_http::cors::{CorsLayer, AllowOrigin};
-use std::net::SocketAddr;
+use std::{fmt::format, net::SocketAddr};
 
 use axum::{
     http::{ HeaderValue, Method}, routing::{delete, post, put},
@@ -83,6 +82,11 @@ async fn main() {
     
     
 
+    let port = match env::var("PORT").ok()
+        {
+            Some(x)=>{x},
+            _=>{"3000".to_string()}
+        };
 
     let cfg = GovernorConfigBuilder::default()
         .with_extractor(PeerIp::default())
@@ -160,7 +164,7 @@ async fn main() {
             .layer(RealIpLayer::default()) // Extracts the real IP
             .layer(GovernorLayer::new(cfg)));
 
-     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
+     let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{}",port)).await.unwrap();
     axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>(),).await.unwrap();
 }
 
