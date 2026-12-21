@@ -462,6 +462,7 @@ document.addEventListener("DOMContentLoaded",(event)=>
                                 
                                 
                                 document.getElementById("popup").style.display = "block"
+                                document.getElementById("hiddenForm").style.display = "block"
                                 document.querySelectorAll("#items-wrapper").forEach(elem=>{elem.style.opacity = .5})
                                 document.getElementById("idInput").value = event.target.parentElement.parentElement.parentElement.querySelector('.id').textContent
                                 document.getElementById("idLabel2").innerHTML = event.target.parentElement.parentElement.parentElement.querySelector('.id').textContent
