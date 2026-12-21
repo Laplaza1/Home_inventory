@@ -336,47 +336,29 @@ document.addEventListener("DOMContentLoaded",(event)=>
                         th_edit_button.textContent="Edit"
                         th_edit_button.innerHTML="Edit"
                         th_edit_button.type = "button"
-                        th_edit_button.addEventListener("click",event=>
-                            { 
+                        th_edit_button.addEventListener("click", (event) => {
+                            let item = event.target.parentElement.parentElement;
 
-                                let item = event.target.parentElement.parentElement
-                                
-                                console.log(item.querySelector("#unit_price").textContent.substring(1,(item.querySelector("#unit_price").length)))
+                            document.getElementById("hiddenForm").style.display = "block";
+                            document.getElementById("popup").style.display = "flex";
+                            document.querySelectorAll("#hidden-table").forEach(elem => { elem.style.opacity = 0.5; });
 
-                                document.getElementById("popup").style.display = "block"
-                                document.querySelectorAll("#hidden-table").forEach(elem=>{elem.style.opacity = .5})
-                                document.getElementById("idInput").value = item.querySelector('#id').textContent
-                                document.getElementById("idLabel2").innerHTML = item.querySelector('#id').textContent
-                                
-                                //nameElem
-                                document.getElementById("nameInput").value = item.querySelector('#name').textContent
-                                
-                                //categoryElem
-                                document.querySelector(`[data-value=${item.querySelector("#category").textContent}]`).className="toggle-button selected"
-                                
+                            document.getElementById("idInput").value = item.querySelector("#id").textContent;
+                            document.getElementById("idLabel2").textContent = item.querySelector("#id").textContent;
+                            document.getElementById("nameInput").value = item.querySelector("#name").textContent;
 
-                                //method_measure
-                                
-                                document.getElementById("selectInput").value = item.querySelector("#quantity").innerText.split(" ")[1]
+                            const catBtn = document.querySelector(`[data-value="${item.querySelector("#category").textContent}"]`);
+                            if (catBtn) catBtn.className = "toggle-button selected";
 
-                                //quantityElem
-                                document.getElementById("amountInput").value = item.querySelector("#quantity").textContent.split(" ")[0]
-                                document.getElementById("oldAmount").value = item.querySelector("#quantity").textContent.split(" ")[0]
+                            const [qty, unit] = item.querySelector("#quantity").textContent.split(" ");
+                            document.getElementById("selectInput").value = unit;
+                            document.getElementById("amountInput").value = qty;
+                            document.getElementById("oldAmount").value = qty;
 
-
-                                //unit_priceElem
-                                document.getElementById("priceInput").value = item.querySelector("#unit_price").textContent.substring(1,(item.querySelector("#unit_price").length))
-
-                                //dateElem
-                                document.getElementById("timeInput").value = item.querySelector("#date").textContent
-                                document.querySelectorAll("#editButton").forEach(elem=>{elem.disabled =true})
-                                console.log(`X${scrollX}  Y${(scrollY + Number(50)) }`)
-
-                                document.getElementById("popup").style.top = `${window.scrollY+100}px`;
-                                document.getElementById("popup").style.left = `10%`;
-                            
-                            
-                            })
+                            document.getElementById("priceInput").value = item.querySelector("#unit_price").textContent.slice(1);
+                            document.getElementById("timeInput").value = item.querySelector("#dateElem").textContent;
+                            document.querySelectorAll("#editButton").forEach(elem => { elem.disabled = true; });
+                        });
                     
                         th_edit_button_row.appendChild(th_edit_button)
     
