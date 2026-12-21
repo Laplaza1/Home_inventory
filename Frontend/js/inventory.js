@@ -171,22 +171,12 @@ document.addEventListener("DOMContentLoaded",(event)=>
             })
         
         //display Slider    
-        document.getElementById("slider").addEventListener('change',(event)=>
-            {
-                
-                if (document.getElementById("slider").checked == true)
-                    {
-                        document.querySelector(".slider.round").innerHTML = "Display"
-                        document.getElementById("hidden-table").style.display = "None"
-                        document.getElementById("items-box").style.display = "flex"
-                    } 
-                else 
-                    {
-                        document.querySelector(".slider.round").textContent = "Table"
-                        document.getElementById("items-box").style.display = "None"
-                        document.getElementById("hidden-table").style.display = "block"
-                    }
-            })
+        document.getElementById("slider").addEventListener("change", (event) => {
+            const label = document.querySelector(".slider.round");
+            const isCards = event.target.checked;
+
+            label.textContent = isCards ? "Display" : "Table";
+            });
 
         
 
