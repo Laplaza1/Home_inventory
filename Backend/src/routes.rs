@@ -536,6 +536,8 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
         Err(error)=>{error!("Error finding user: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
         
     };
+
+
     let y = match user_info.find_one(doc! {"user_id":x.id}, None).await{
         Ok(x)=>{match x {Some(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}},
         Err(error)=>{error!("Error finding user_info: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
@@ -546,7 +548,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
     let mut header = HeaderMap::new();
     
     info!("{:?}",x.id);
-    
+    println!("user: {:?},useroinfo: {:?} token: {:?}",x,y,token);
 
 
     
@@ -567,7 +569,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
     });
 
     info!("Session_ID {:?}",cookier);  
-    println!("{:?}",cookier.clone());
+    
     let mut jwt_cookie = Cookie::new("token", token.expect("Error converting jwt"));
         jwt_cookie.set_expires(Expiration::DateTime(expires_at.into()));
         jwt_cookie.set_secure(true);
@@ -616,7 +618,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
 
 
     
-
+    println!("{:?}",header.clone());
 
     return (StatusCode::OK,header,Json(json!({"user_id":match x.id{x=>{x.to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}}))).into_response()
     
