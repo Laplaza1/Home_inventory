@@ -258,15 +258,15 @@ pub async fn find_home(token:String,state:AppState)->String{
                                                                                                 )
                                                                                                 {
                                                                                                     Ok(x)=>{x},
-                                                                                                    _=>{println!("Can't parse str");std::process::exit(2)}
+                                                                                                    _=>{error!("Can't parse str");std::process::exit(2)}
                                                                                                 
                                                                                                 }
                                                                     }, None)
                                             .await
                                             {
                                                 Ok(Some(x))=>{x},
-                                                Err(error)=>{println!("{}",error);std::process::exit(3)},
-                                                _=>{println!("No user info");std::process::exit(4)}
+                                                Err(error)=>{error!("{}",error);std::process::exit(3)},
+                                                _=>{error!("No user info");std::process::exit(4)}
                                             };
 
     let duration = start.elapsed();
@@ -311,7 +311,7 @@ pub async fn check_item(State(state):State<AppState>)->HashMap<&'static str, u64
     for i in item_name{
 
         //Counts documents by filters
-        let data = match item_data.count_documents(doc! {"category":doc! { "$elemMatch": { "$eq": i } }}, None).await.ok(){Some(x)=>{x},_=>{println!("error getting item data");std::process::exit(5)}};
+        let data = match item_data.count_documents(doc! {"category":doc! { "$elemMatch": { "$eq": i } }}, None).await.ok(){Some(x)=>{x},_=>{error!("error getting item data");std::process::exit(5)}};
         item_counter.insert(i, data);
     }
 
@@ -339,25 +339,25 @@ pub async fn create_user(headers:HeaderMap,State(state):State<AppState>,Json(pay
 
     let username = match payload
                                 .get("username")
-                                {Some(Value::String(x))=>{x.to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}
+                                {Some(Value::String(x))=>{x.to_string()},_=>{error!("error username");return StatusCode::BAD_REQUEST.into_response()}}
                                ;
     let password = match payload
                                 .get("password")
-                                {Some(Value::String(x))=>{x.to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}
+                                {Some(Value::String(x))=>{x.to_string()},_=>{println!("error password");return StatusCode::BAD_REQUEST.into_response()}}
                                ;
 
     let email =match  payload
                                     .get("email")
-                                    {Some(Value::String(x))=>{x.to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}
+                                    {Some(Value::String(x))=>{x.to_string()},_=>{println!("error email");return StatusCode::BAD_REQUEST.into_response()}}
                                     ;
 
     let phone_number = match payload
                                     .get("phonenumber")
-                                    {Some(Value::String(x))=>{x.to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}
+                                    {Some(Value::String(x))=>{x.to_string()},_=>{println!("error phone-number");return StatusCode::BAD_REQUEST.into_response()}}
                                     ;
     let home = match payload
                                     .get("home")
-                                    {Some(Value::String(x))=>{x.to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}
+                                    {Some(Value::String(x))=>{x.to_string()},_=>{println!("error home");return StatusCode::BAD_REQUEST.into_response()}}
                                    ;
 
     
@@ -371,13 +371,13 @@ pub async fn create_user(headers:HeaderMap,State(state):State<AppState>,Json(pay
                                             .find(doc!{"username":username.clone(),"password":password.clone()},None)
                                             .await
                                             .map_err(|x|info!("Failed to create client: {}", x.kind))
-                                            {Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+                                            {Ok(x)=>{x},_=>{error!("error user-id");return StatusCode::BAD_REQUEST.into_response()}};
                                              
     
     let convert_user_id:Vec<User>= match user_id
                                         .try_collect()
                                         .await
-                                        {Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+                                        {Ok(x)=>{x},_=>{error!("error converted user-id");return StatusCode::BAD_REQUEST.into_response()}};
 
     
     
@@ -400,12 +400,12 @@ pub async fn create_user(headers:HeaderMap,State(state):State<AppState>,Json(pay
                                                                     .find(doc! {"email":email,"phone_number":phone_number}, None)
                                                                     .await
                                                                     .map_err(|x|info!("Failed to create user info : {}", x.kind))
-                                                                    {Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+                                                                    {Ok(x)=>{x},_=>{error!("error finding user info");return StatusCode::BAD_REQUEST.into_response()}};
     
     let vec_found_userinfo:Vec<UseroInfo> =match found_user_info
                                                     .try_collect()
                                                     .await
-                                                    {Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+                                                    {Ok(x)=>{x},_=>{error!("error converting user info into vec");return StatusCode::BAD_REQUEST.into_response()}};
 
     info!("Created user info: {:?}",vec_found_userinfo);
 
@@ -433,7 +433,7 @@ pub async fn check_user(State(_state):State<AppState>,headers:HeaderMap)->Respon
     let user_token = CookieJar::from_headers(&headers);
     let token = match user_token
                                 .get("token")
-                                {Some(x)=>{x.value().to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+                                {Some(x)=>{x.value().to_string()},_=>{error!("error token");return StatusCode::BAD_REQUEST.into_response()}};
 
     
     let valid_user = validate_jwt(&token);
@@ -455,7 +455,7 @@ pub async fn change_user(headers:HeaderMap,State(state):State<AppState>, Json(pa
     let user_token = CookieJar::from_headers(&headers);
     let token = match user_token
                                 .get("Session_ID")
-                                {Some(x)=>{x.value().to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+                                {Some(x)=>{x.value().to_string()},_=>{error!("error token");return StatusCode::BAD_REQUEST.into_response()}};
 
 
     let new_item = doc! {"$set":{"token":token}};
@@ -467,7 +467,7 @@ pub async fn change_user(headers:HeaderMap,State(state):State<AppState>, Json(pa
         .map_err(|x|(StatusCode::EXPECTATION_FAILED , format!("Failed to create client: {}", x))){
 
             Ok(x)=>{x},
-            Err(error)=>{println!("Error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
+            Err(error)=>{error!("Error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
         
         };
     
@@ -524,7 +524,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
 
     let password:String = match payload.get("password"){
         Some(Value::String(x))=>{x.to_string()},
-        _=>{println!("line 527");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+        _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
     };
 
 
@@ -533,12 +533,12 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
 
     let x =match db.find_one(doc! {"username":username, "password":password}, None).await{
         Ok(x)=>{match x {Some(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}},
-        Err(error)=>{println!("Error finding user: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
+        Err(error)=>{error!("Error finding user: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
         
     };
     let y = match user_info.find_one(doc! {"user_id":x.id}, None).await{
         Ok(x)=>{match x {Some(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}},
-        Err(error)=>{println!("Error finding user_info: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
+        Err(error)=>{error!("Error finding user_info: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
         
     };
     let token = create_jwt(x.id.to_string(), x.status, x.title, &x.username, &y.home, Some(y.email), Some(y.phone_number), y.access.as_str(), 16);
@@ -562,7 +562,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
         cookier.set_path("/");
      header.append(SET_COOKIE, match cookier.to_string().parse(){
         Ok(x)=>{x},
-        Err(error)=>{println!("Error header append: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
+        Err(error)=>{error!("Error header append: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
        
     });
 
@@ -578,7 +578,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
         .parse()
         {
         Ok(x)=>{x},
-        Err(error)=>{println!("error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
+        Err(error)=>{error!("error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
         
         });
 
@@ -641,7 +641,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
 pub async fn get_item(State(state):State<AppState>,headers:HeaderMap)->Response<Body>{
     info!("Headers: {:?}",&headers.clone());
     let ab =pull_token(CookieJar::from_headers(&headers.clone()),"Session_ID");
-    let home ="home1".to_string(); ///pull_token(CookieJar::from_headers(&headers.clone()), "token");
+    let home ="home1".to_string(); //pull_token(CookieJar::from_headers(&headers.clone()), "token");
     let token = ab.len()>0;
     // info!("Token exists: {}",token);
     // info!("home exists: {}",home);
@@ -665,7 +665,7 @@ pub async fn get_item(State(state):State<AppState>,headers:HeaderMap)->Response<
         .map_err(|x|(StatusCode::EXPECTATION_FAILED , format!("Failed to create client: {}", x.kind)))
         {
             Ok(x)=>{x},
-            Err(error)=>{println!("error @ mapping item: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
+            Err(error)=>{error!("error @ mapping item: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
             
         };
 
@@ -710,7 +710,7 @@ pub async fn specific_item()->Result<Json<Vec<Item>>,(StatusCode,String)>{
         .await
         .map_err(|x|(StatusCode::EXPECTATION_FAILED , format!("Failed to create client: {}", x))){
             Ok(x)=>{x},
-            Err(error)=>{println!("error: {:?}",error);exit(6)},
+            Err(error)=>{error!("error: {:?}",error);exit(6)},
             
         };
 
@@ -738,20 +738,20 @@ pub async fn insert_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
     let item_name: String = match payload.get("name")
         {
             Some(Value::String(x))=>{x.to_string()},
-            _=>{println!("line 741");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
 
         };
     let category:Vec<String> = match payload.get("categories") {
         Some(Value::String(s))=>{let x = vec![s.to_string()];x},
         Some(Value::Array(s))=>{let arrayer:Vec<String>= s.iter().map(|x|x.to_string()).collect(); arrayer},
-        _=>{println!("line 747");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}      
+        _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}      
     };
     
     let quantity:  i64 = match payload.get("amount")
         {
             Some(Value::String(x))=>{match x.parse::<i64>(){Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}},
             Some(Value::Number(x))=>{match x.as_i64(){Some(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}}
-            _=>{println!("line 754");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
 
         };
     
@@ -759,14 +759,14 @@ pub async fn insert_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
     let method_measure: String = match payload.get("method of measure")
         {
             Some(Value::String(x))=>{x.to_string()}
-            _ =>{println!("line 762");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _ =>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
 
         };
     let unit_price:Decimal128 =match payload.get("price")
         {
             Some(Value::String(x))=>{match x.parse::<Decimal128>(){Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}},
             Some(Value::Number(x))=>{match x.to_string().parse::<Decimal128>(){Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}},
-            _=>{println!("line 769");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
         
         };
 
@@ -775,7 +775,7 @@ pub async fn insert_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
          Some(x)=>{bson::DateTime::from_millis(x)},
          _ => {return (StatusCode::NOT_FOUND,"Wrong input".to_string()).into_response()}   
         }}
-        _ =>{println!("line 778");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+        _ =>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
     };
 
     let newo_item :Document= doc! {"item_name":item_name,"category":category,"quantity":quantity,"method_measure":method_measure,"unit_price":unit_price,"date":date,"home":home};
@@ -805,26 +805,26 @@ pub async fn change_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
     let _home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
     let item_id: String=match payload.get("id") {
         Some(Value::String(x))=>{x.to_string()},
-        _ => {println!("line 808");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))} 
+        _ => {panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))} 
     };
     let item_name: String = match payload.get("name")
         {
             Some(Value::String(x))=>{x.to_string()},
-            _=>{println!("line 813");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
 
         };
 
     let category:Vec<String> = match payload.get("categories") {
         Some(Value::String(s))=>{let x=vec![s.to_string()];x},
         Some(Value::Array(s))=>{let arrayer:Vec<String>= s.iter().map(|x|x.to_string()).collect(); arrayer},
-        _=>{println!("line 820");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}      
+        _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}      
     };
     
     let quantity:  i64 = match payload.get("amount")
         {
             Some(Value::String(x))=>{match x.parse::<i64>(){Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}},
             Some(Value::Number(x))=>{match x.as_i64(){Some(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}}
-            _=>{println!("line 827");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
 
         };
     
@@ -834,7 +834,7 @@ pub async fn change_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
         {
            Some(Value::String(x))=>{match x.parse::<i64>(){Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}},
            Some(Value::Number(x))=>{match x.as_i64(){Some(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}}
-           _=>{println!("line 837");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+           _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
         };
     
     //.and_then(|x|Some(x.as_i64())){
@@ -842,7 +842,7 @@ pub async fn change_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
     let method_measure: String = match payload.get("method of measure")
         {
             Some(Value::String(x))=>{x.to_string()}
-            _ =>{println!("line 845");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _ =>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
 
         };
     let unit_price:Decimal128 =match payload.get("price")
@@ -850,14 +850,14 @@ pub async fn change_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
             Some(Value::String(x))=>{match x.parse::<Decimal128>()
                                                                 {
                                                                     Ok(x)=>{x},
-                                                                    _=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}
+                                                                    _=>{error!("error unit price");return StatusCode::BAD_REQUEST.into_response()}
                                                                 }},
             Some(Value::Number(x))=>{match x.to_string().parse::<Decimal128>()
                                                                                 {
                                                                                     Ok(x)=>{x},
-                                                                                    _=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}
+                                                                                    _=>{error!("error unit price");return StatusCode::BAD_REQUEST.into_response()}
                                                                                 }},
-            _=>{println!("line 860");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+            _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
         
         };
     info!("Method of measure: {:#?}",method_measure);
@@ -866,9 +866,9 @@ pub async fn change_item(headers:HeaderMap,State(state):State<AppState>,Json(pay
     let date:DateTime=  match payload.get("time") {
         Some(Value::Number(x))=>{match x.as_i64() {
          Some(x)=>{bson::DateTime::from_millis(x)},
-         _ => {println!("line 869");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}   
+         _ => {panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}   
         }}
-        _ =>{println!("line 871");panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
+        _ =>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Wrong input".to_string()))}
     };
     info!("{:#?}",item_id);
     let _token = payload.get("token");
@@ -935,13 +935,13 @@ pub async fn pull_data(headers:HeaderMap,State(state):State<AppState>)->Response
         .map_err(|x|(StatusCode::EXPECTATION_FAILED , format!("Failed to create curser: {}", x.kind)))
         {
             Ok(x)=>{x},
-            Err(error)=>{println!("Error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
+            Err(error)=>{error!("Error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
             _=>{println!("Error");return StatusCode::BAD_REQUEST.into_response()}
         };
 
 
     
-    let items:Vec<Document> =match curser.try_collect().await.map_err(|x|{(StatusCode::EXPECTATION_FAILED,format!("Error: {} happend when creating item",x.kind))}){Ok(x)=>{x},_=>{println!("error");exit(7)}};
+    let items:Vec<Document> =match curser.try_collect().await.map_err(|x|{(StatusCode::EXPECTATION_FAILED,format!("Error: {} happend when creating item",x.kind))}){Ok(x)=>{x},_=>{error!("error items");exit(7)}};
     let duration = time.elapsed();
     info!("pull_data took {:?}",duration);
     return Json(items).into_response()
@@ -965,8 +965,8 @@ pub async fn pull_specific_data(headers:HeaderMap,Path(id): Path<String>,State(s
         .await
         .map_err(|x|(StatusCode::EXPECTATION_FAILED , format!("Failed to create client: {}", x))){
             Ok(x)=>{x},
-            Err(error)=>{println!("Error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
-            _=>{println!("Error creating client");return StatusCode::BAD_REQUEST.into_response()}
+            Err(error)=>{error!("Error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
+            _=>{error!("Error creating client");return StatusCode::BAD_REQUEST.into_response()}
         };
 
 
@@ -987,7 +987,7 @@ pub async fn create_recipe(headers:HeaderMap,State(state):State<AppState>,Json(p
             let steps:Vec<String> = match payload.get("steps") 
             {
                 Some(Value::Array(x))=>{info!("{:#?}",x);let ab = x.iter().map(|f|f.to_string()).collect();ab},
-                _=>{println!("line 990");panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find steps".to_string()))}
+                _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find steps".to_string()))}
             };
 
             let cooktime:i64 = match payload.get("time_to_cook")
@@ -995,7 +995,7 @@ pub async fn create_recipe(headers:HeaderMap,State(state):State<AppState>,Json(p
                     Some(Value::String(s))=>{match s.parse::<i64>(){
                                                                             Ok(x)=>{x},
                                                                             _=>{
-                                                                                    println!("error");
+                                                                                    error!("error");
                                                                                     return StatusCode::BAD_REQUEST.into_response()
                                                                                 }
                                                                             }},
@@ -1003,16 +1003,16 @@ pub async fn create_recipe(headers:HeaderMap,State(state):State<AppState>,Json(p
                                                                 {
                                                                     Some(x)=>{x},
                                                                     _=>{
-                                                                        println!("error");
+                                                                        error!("error");
                                                                         return StatusCode::BAD_REQUEST.into_response()
                                                                         }
                                                                 }},
-                    _=>{println!("Line 1010");panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find time to cook".to_string()))}
+                    _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find time to cook".to_string()))}
                 };
             let description:String = match payload.get("description")
                 {
                     Some(Value::String(s))=>{s.to_string()}
-                    _=>{println!("line 1015");panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find description".to_string()))}
+                    _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find description".to_string()))}
 
                 };
            
@@ -1022,7 +1022,7 @@ pub async fn create_recipe(headers:HeaderMap,State(state):State<AppState>,Json(p
                 "recipe_name": match payload.get("recipe_name") 
                     {
                         Some(Value::String(x))=>{x.to_string()},
-                        _=>{println!("Line 1025");panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find recipe_name".to_string()))}
+                        _=>{panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find recipe_name".to_string()))}
 
 
                     },
@@ -1038,36 +1038,36 @@ pub async fn create_recipe(headers:HeaderMap,State(state):State<AppState>,Json(p
                                                         match x.trim_matches('"').parse::<String>()
                                                                                                     {
                                                                                                         Ok(x)=>{x}
-                                                                                                        ,_=>{println!("error");exit(9)}
+                                                                                                        ,_=>{error!("error from matching Item_name");exit(9)}
                                                                                                     }
                                                                         }
-                                                    _=>{println!("line 1044");panic!("{:#?}", exit(0))}
+                                                    _=>{panic!("{:#?}", exit(0))}
                                                 },
                                             "quantity":match &f[1]
                                                 {
 
                                                     Value::String(x)=> {match x.parse::<i64>(){
                                                         Ok(x)=>{x},
-                                                        Err(error)=>{println!("Error: {:?}",error);exit(11)},
-                                                        _=>{println!("Error: ");exit(12)}
+                                                        Err(error)=>{error!("Error: {:?}",error);exit(11)},
+                                                        _=>{error!("Error matching quantity ");exit(12)}
                                                     }},
                                                     Value::Number(x) => {match x.as_i64(){
                                                         Some(x)=>{x},
-                                                        _=>{println!("Error: ");exit(13)}
+                                                        _=>{error!("Error: ");exit(13)}
                                                     }},
-                                                    _ => {println!("line 1058");panic!("{:#?}", exit(14))}
+                                                    _ => {error!("converting quantity"); exit(14)}
                         
                                                 },
                                             "method_of_measure":match &f[2] 
                                                 {
-                                                    Value::String(x)=>{match x.trim_matches('"').parse::<String>(){Ok(x)=>{x},_=>{println!("error");exit(15)}}},
-                                                    _=>{println!("line 1064");panic!("{:#?}",exit(16))}
+                                                    Value::String(x)=>{match x.trim_matches('"').parse::<String>(){Ok(x)=>{x},_=>{error!("error parsing method of measure");exit(15)}}},
+                                                    _=>{error!("Method of measure");exit(16)}
                                                 },
                                         }).collect();
                                         
                                         ab
                                 }
-                    _ =>  {println!("Line 1070");panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find vec".to_string()).into_response())},
+                    _ =>  {panic!("{:#?}", (StatusCode::NOT_FOUND,"Cant find vec".to_string()).into_response())},
                 },
                 "steps": steps,
                 "time_to_cook":cooktime,
@@ -1112,8 +1112,8 @@ pub async fn get_recipes(State(state):State<AppState>,headers:HeaderMap)->Respon
         .map_err(|x|(StatusCode::EXPECTATION_FAILED , format!("Failed to create curser: {}", x.kind)))
         {
             Ok(x)=>{x},
-            Err(error)=>{println!("Error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
-            _=>{println!("Error: creating document");return StatusCode::BAD_REQUEST.into_response()}
+            Err(error)=>{error!("Error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
+            _=>{error!("Error: creating document");return StatusCode::BAD_REQUEST.into_response()}
         };
     
     let end_time = time.elapsed();
@@ -1124,7 +1124,7 @@ pub async fn get_recipes(State(state):State<AppState>,headers:HeaderMap)->Respon
                                     .map_err(|x|{(StatusCode::EXPECTATION_FAILED,format!("Error: {} happend when creating item",x.kind)).into_response()}){Ok(x)=>{x},_=>{println!("error");exit(17)}};
 
     
-    println!("{:?}",items);
+    info!("{:?}",items);
     info!{"get_recipes took {:?} to complete",end_time}
 
     return Json(items).into_response();
@@ -1135,17 +1135,17 @@ pub async fn get_recipes(State(state):State<AppState>,headers:HeaderMap)->Respon
 pub async fn send_notification(headers:HeaderMap,State(_state):State<AppState>,Json(payload): Json<serde_json::Value>)->Response<Body>{
 
     let _home =pull_token(CookieJar::from_headers(&headers.clone()), "hwt");
-    let raw = match payload.get("message"){Some(x)=>{x.to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+    let raw = match payload.get("message"){Some(x)=>{x.to_string()},_=>{error!("error getting messages");return StatusCode::BAD_REQUEST.into_response()}};
     let messageo = raw.replace("\\n", "\n");
 
 
-    let raw_phone_number =match payload.get("phone_number"){Some(x)=>{x.to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+    let raw_phone_number =match payload.get("phone_number"){Some(x)=>{x.to_string()},_=>{error!("error phone-number notification");return StatusCode::BAD_REQUEST.into_response()}};
     let phone_number = raw_phone_number.trim_matches('"').to_string();
 
 
     info!("message: {} test",messageo);
-    let credentials = match env::var("notification"){Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
-    let email = match env::var("email"){Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+    let credentials = match env::var("notification"){Ok(x)=>{x},_=>{error!("error credentials");return StatusCode::BAD_REQUEST.into_response()}};
+    let email = match env::var("email"){Ok(x)=>{x},_=>{error!("error email");return StatusCode::BAD_REQUEST.into_response()}};
     
     info!("{:?}",phone_number);
 
@@ -1172,9 +1172,9 @@ pub async fn send_notification(headers:HeaderMap,State(_state):State<AppState>,J
                             message:messageo.trim_matches('"').to_string()
                         }
                 }
-        ).ok(){Some(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}}))
+        ).ok(){Some(x)=>{x},_=>{error!("error converting to string in covnerting body to string");return StatusCode::BAD_REQUEST.into_response()}}))
     .send().await;
-    match res {Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+    match res {Ok(x)=>{x},_=>{error!("error response");return StatusCode::BAD_REQUEST.into_response()}};
     return Json(json!({"Success":true})).into_response();
 }
 
@@ -1194,18 +1194,18 @@ pub async fn create_pending(_headers:HeaderMap,State(state):State<AppState>,Json
 
     info!("payload {:?} ",payload);
 
-    let username:String = match payload.get("username"){Some(Value::String(s))=>{s.to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+    let username:String = match payload.get("username"){Some(Value::String(s))=>{s.to_string()},_=>{error!("error username");return StatusCode::BAD_REQUEST.into_response()}};
 
-    let email:String = match payload.get("email"){Some(Value::String(s))=>{s.to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
-    let password = match payload.get("password"){Some(Value::String(s))=>{s.to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
-    let home = match payload.get("home"){Some(Value::String(s))=>{s.to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
-    let phone_number = match payload.get("phoneNumber"){Some(Value::String(s))=>{s.to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+    let email:String = match payload.get("email"){Some(Value::String(s))=>{s.to_string()},_=>{error!("error email");return StatusCode::BAD_REQUEST.into_response()}};
+    let password = match payload.get("password"){Some(Value::String(s))=>{s.to_string()},_=>{error!("error password");return StatusCode::BAD_REQUEST.into_response()}};
+    let home = match payload.get("home"){Some(Value::String(s))=>{s.to_string()},_=>{error!("error home");return StatusCode::BAD_REQUEST.into_response()}};
+    let phone_number = match payload.get("phoneNumber"){Some(Value::String(s))=>{s.to_string()},_=>{error!("error phone-number");return StatusCode::BAD_REQUEST.into_response()}};
     if phone_number.len()!=12{
         info!("phone # is {} long not 12",phone_number.len());
         return StatusCode::NOT_FOUND.into_response()
     }
     
-    let reason = match payload.get("reason"){Some(Value::String(s))=>{s.to_string()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+    let reason = match payload.get("reason"){Some(Value::String(s))=>{s.to_string()},_=>{error!("error reason");return StatusCode::BAD_REQUEST.into_response()}};
 
 
 
@@ -1220,7 +1220,7 @@ pub async fn create_pending(_headers:HeaderMap,State(state):State<AppState>,Json
     ]; 
     let pend_filter = doc!{"$or":pending};
     
-    let pending_document_count = match data.count_documents(pend_filter,None).await{Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+    let pending_document_count = match data.count_documents(pend_filter,None).await{Ok(x)=>{x},_=>{error!("error pending document count");return StatusCode::BAD_REQUEST.into_response()}};
     
     if pending_document_count>0
         {
@@ -1241,7 +1241,7 @@ pub async fn create_pending(_headers:HeaderMap,State(state):State<AppState>,Json
 
     let user_info_state:Collection<UseroInfo> =  state.client.database("test").collection("user_info");
     
-    let user_info_count = match user_info_state.count_documents(filter, None).await{Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+    let user_info_count = match user_info_state.count_documents(filter, None).await{Ok(x)=>{x},_=>{error!("error user info count");return StatusCode::BAD_REQUEST.into_response()}};
     
         if user_info_count>0 {
 
@@ -1253,7 +1253,7 @@ pub async fn create_pending(_headers:HeaderMap,State(state):State<AppState>,Json
 
 
     let userexist:Collection<User>= state.client.database("test").collection("users");
-    let user_exist_count = match userexist.count_documents(doc! {"username":username.clone()}, None).await{Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+    let user_exist_count = match userexist.count_documents(doc! {"username":username.clone()}, None).await{Ok(x)=>{x},_=>{error!("error user exist count");return StatusCode::BAD_REQUEST.into_response()}};
     
     if user_exist_count>0{
 
@@ -1311,16 +1311,16 @@ pub async fn general_data(headers:HeaderMap,State(state):State<AppState>)->Respo
     let users = match data1
                                     .find(None,None)
                                     .await
-                                    {Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+                                    {Ok(x)=>{x},_=>{error!("error users");return StatusCode::BAD_REQUEST.into_response()}};
     let vec_users:Vec<MicroUsero>=match users
                                     .try_collect::<Vec<MicroUsero>>()
                                     .await
-                                    {Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};                             
+                                    {Ok(x)=>{x},_=>{error!("error vec users");return StatusCode::BAD_REQUEST.into_response()}};                             
 
     let data_count= match data
                                     .count_documents(None, None)
                                     .await
-                                    {Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+                                    {Ok(x)=>{x},_=>{error!("error data count");return StatusCode::BAD_REQUEST.into_response()}};
     let homes:Collection<UseroInfo> =state.client
                                             .database("test")
                                             .collection("user_info");
@@ -1328,7 +1328,7 @@ pub async fn general_data(headers:HeaderMap,State(state):State<AppState>)->Respo
     let home_count =match homes
                                 .distinct("home", None,None)
                                 .await
-                                {Ok(x)=>{x.len()},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+                                {Ok(x)=>{x.len()},_=>{error!("error home count");return StatusCode::BAD_REQUEST.into_response()}};
                                 
 
                                 
@@ -1336,13 +1336,13 @@ pub async fn general_data(headers:HeaderMap,State(state):State<AppState>)->Respo
     
     let pending:Collection<Pending> = state.client.database("test").collection("pending");
 
-    let pending_users = match pending.find(None,None).await.ok(){Some(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};
+    let pending_users = match pending.find(None,None).await.ok(){Some(x)=>{x},_=>{error!("error pending users");return StatusCode::BAD_REQUEST.into_response()}};
     
 
     let pending_data:Vec<Pending> =match pending_users
                                         .try_collect::<Vec<Pending>>()
                                         .await
-                                        {Ok(x)=>{x},_=>{println!("error");return StatusCode::BAD_REQUEST.into_response()}};                            
+                                        {Ok(x)=>{x},_=>{error!("error pending data");return StatusCode::BAD_REQUEST.into_response()}};                            
 let item_type_count = check_item(axum::extract::State(state.clone())).await;
 
     return Json(json!({
@@ -1397,12 +1397,12 @@ pub async fn show_cookies(jar: CookieJar) -> impl IntoResponse {
 pub async fn handle_client()->Client{
     let client_uri =match env::var("MONGODB_URI")
         .map_err(|_| (StatusCode::INTERNAL_SERVER_ERROR, "Missing MONGODB_URI".to_string()))
-        {Ok(x)=>{x},_=>{println!("error");println!("{}","\x1B[1mCouldn't connect to DB \x1B[0m");exit(18)}};
+        {Ok(x)=>{x},_=>{error!("{}","\x1B[1mCouldn't connect to DB \x1B[0m");exit(18)}};
 
     let mut options = match ClientOptions::parse_with_resolver_config(&client_uri, ResolverConfig::cloudflare())
         .await
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Failed to parse client options: {}", e.kind)))
-        {Ok(x)=>{x},_=>{println!("error finding client");exit(19)}};
+        {Ok(x)=>{x},_=>{error!("error finding client");exit(19)}};
     options.min_pool_size = Some(2);
     options.max_pool_size = Some(10);
     options.server_selection_timeout = Some(std::time::Duration::from_secs(5));
@@ -1410,7 +1410,7 @@ pub async fn handle_client()->Client{
     
     let client = match Client::with_options(options)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR,  format!("Failed to create client: {}", e.kind)))
-        {Ok(x)=>{x},_=>{println!("error settubg client with options");exit(20)}};
+        {Ok(x)=>{x},_=>{error!("error settubg client with options");exit(20)}};
     
     return client
 }
