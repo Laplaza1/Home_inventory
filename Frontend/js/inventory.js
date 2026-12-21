@@ -243,6 +243,7 @@ document.addEventListener("DOMContentLoaded",(event)=>
         document.querySelectorAll("#items-wrapper").forEach(elem=>{elem.style.opacity = 1});
         document.querySelectorAll("#editButton").forEach(elem=>{elem.disabled =false})
         document.querySelectorAll(".toggle-button.selected").forEach(elem=>{elem.className= "toggle-button"})
+        document.getElementById("hiddenForm").style.display = "none";
         console.log("Tried to close")    
         })
 
@@ -358,7 +359,7 @@ document.addEventListener("DOMContentLoaded",(event)=>
 
                             document.getElementById("priceInput").value = item.querySelector("#unit_price").textContent.slice(1);
                             document.getElementById("timeInput").value = item.querySelector("#dateElem").textContent;
-                            document.querySelectorAll("#editButton").forEach(elem => { elem.disabled = true; });
+                            
                         });
                     
                         th_edit_button_row.appendChild(th_edit_button)
@@ -487,7 +488,7 @@ document.addEventListener("DOMContentLoaded",(event)=>
 
                                 //dateElem
                                 document.getElementById("timeInput").value = event.target.parentElement.parentElement.parentElement.querySelector("#dateElem").textContent
-                                document.querySelectorAll("#editButton").forEach(elem=>{elem.disabled =true})
+                                
                                 console.log(`X${scrollX}  Y${scrollY +100}`)
                                 document.getElementById("popup").style.top = `${window.scrollY+100}px`;
                                 document.getElementById("popup").style.left = `10%`;
