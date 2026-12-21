@@ -305,8 +305,11 @@ button:active {
   color: var(--text-secondary);
   border-color: var(--border);
 }
-button#submitButton{
-  margin-left: 30%;
+@media only screen and (min-width: 1025px)  {
+  button#submitButton{
+    margin-left: 30%;
+
+  }
 
 }
 #closeButton:hover,
