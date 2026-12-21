@@ -171,9 +171,9 @@ document.addEventListener("DOMContentLoaded",(event)=>
             })
         
         //display Slider    
-        document.getElementById("slider").addEventListener('click',(event)=>
+        document.getElementById("slider").addEventListener('change',(event)=>
             {
-                event.preventDefault();
+                
                 if (document.getElementById("slider").checked == true)
                     {
                         document.querySelector(".slider.round").innerHTML = "Display"
