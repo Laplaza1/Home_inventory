@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded",()=>{
             console.log(JSON.stringify(submittedForm))
 
             let login = fetch("https://home-inventory-bml1.onrender.com/login", 
-            //let login = fetch("http://localhost:3000/login", 
+           
                 {
                     method:"POST",
                     headers: 
@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded",()=>{
                         {
                             console.log(data.user_id)
                             let change = fetch("https://home-inventory-bml1.onrender.com/user",
-                            //let change = fetch("http://localhost:3000/user", 
+                            
                                 {
                                     method:"PUT",
                                     headers: 
