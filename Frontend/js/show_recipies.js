@@ -66,14 +66,14 @@ let items = new data_store("items")
 document.addEventListener("DOMContentLoaded",async (evento)=>{
     console.log("recipe test")
 
-    await recipes.pull_data("http://localhost:3000/recipe")
-    //await recipes.pull_data("https://home-inventory-bml1.onrender.com/recipe")
+    //await recipes.pull_data("http://localhost:3000/recipe")
+    await recipes.pull_data("https://home-inventory-bml1.onrender.com/recipe")
     console.log(recipes.data)
 
     console.log("Items test")
 
-    await items.pull_data("http://localhost:3000/item")
-    //await items.pull_data("https://home-inventory-bml1.onrender.com/item",map=true)
+    //await items.pull_data("http://localhost:3000/item")
+    await items.pull_data("https://home-inventory-bml1.onrender.com/item",map=true)
     
     const loadingScreen = document.getElementById("loading-screen");
     const mainContent = document.getElementById("main-content");
