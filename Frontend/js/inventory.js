@@ -176,6 +176,8 @@ document.addEventListener("DOMContentLoaded",(event)=>
             const isCards = event.target.checked;
 
             label.textContent = isCards ? "Display" : "Table";
+            cardsContainer.style.display = isCards ? "grid" : "none";
+            tableContainer.style.display = isCards ? "none" : "block";
             });
 
         
