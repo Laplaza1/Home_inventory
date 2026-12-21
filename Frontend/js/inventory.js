@@ -340,6 +340,7 @@ document.addEventListener("DOMContentLoaded",(event)=>
                             let item = event.target.parentElement.parentElement;
 
                             document.getElementById("hiddenForm").style.display = "block";
+                            console.log("hiddenForm status: "+document.getElementById("hiddenForm").style.display)
                             document.getElementById("popup").style.display = "flex";
                             document.querySelectorAll("#hidden-table").forEach(elem => { elem.style.opacity = 0.5; });
 
