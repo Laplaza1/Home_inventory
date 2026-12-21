@@ -226,9 +226,9 @@ document.addEventListener("DOMContentLoaded",(event)=>
                             formData.set("time",dato.getTime())
                         }}
                 });
-                let response = fetch(`http://localhost:3000/item`, 
+                //let response = fetch(`http://localhost:3000/item`, 
                 
-                //let  response = fetch(`https://home-inventory-bml1.onrender.com/item`, 
+                let  response = fetch(`https://home-inventory-bml1.onrender.com/item`, 
                     {
                         method:"PUT",
                         headers: 
@@ -254,8 +254,8 @@ document.addEventListener("DOMContentLoaded",(event)=>
         console.log("Tried to close")    
         })
 
-        let x = fetch("http://localhost:3000/item"
-        //let x = fetch("https://home-inventory-bml1.onrender.com/item"
+        //let x = fetch("http://localhost:3000/item"
+        let x = fetch("https://home-inventory-bml1.onrender.com/item"
             
             
             ,{method:"Get",credentials:"include",headers:{"Cookie":document.cookie}})
@@ -571,8 +571,8 @@ document.addEventListener("DOMContentLoaded",(event)=>
                                         let x = e.target.parentElement.parentElement.querySelector("#id").textContent
                                         console.log(x)
                                     
-                                        fetch("http://localhost:3000/item",{method:"Delete",headers: 
-                                        //fetch("https://home-inventory-bml1.onrender.com/item",{method:"Delete",headers: 
+                                        //fetch("http://localhost:3000/item",{method:"Delete",headers: 
+                                        fetch("https://home-inventory-bml1.onrender.com/item",{method:"Delete",headers: 
                             {
                                 "Content-Type": "application/json"
                             },body:JSON.stringify({"id":x})}).then(()=>
@@ -586,8 +586,8 @@ document.addEventListener("DOMContentLoaded",(event)=>
                                         let x = e.target.parentElement.parentElement.parentElement.querySelector("#id").textContent
                                         console.log(x)
                                        
-                                        fetch("http://localhost:3000/item",{method:"Delete",headers: 
-                                        //fetch("https://home-inventory-bml1.onrender.com/item",{method:"Delete",headers: 
+                                        //fetch("http://localhost:3000/item",{method:"Delete",headers: 
+                                        fetch("https://home-inventory-bml1.onrender.com/item",{method:"Delete",headers: 
                             {
                                 "Content-Type": "application/json"
                             },body:JSON.stringify({"id":x})}).then(()=>
