@@ -305,7 +305,10 @@ button:active {
   color: var(--text-secondary);
   border-color: var(--border);
 }
+button#submitButton{
+  margin-left: 30%;
 
+}
 #closeButton:hover,
 #reset:hover,
 #deny:hover,
