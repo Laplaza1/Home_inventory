@@ -853,7 +853,125 @@ tr:hover td {
   display: none;
 }
 
+/* ---------- Upgraded Inventory Cards (#items-wrapper) ---------- */
+#items-box > [id="items-wrapper"] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "name category"
+    "measure price"
+    "date date"
+    "actions actions";
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 1.125rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
 
+/* Header: Item Name + Category Pill */
+#items-box [id="nameElem"] {
+  grid-area: name;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+#items-box [id="categoryElem"] {
+  grid-area: category;
+  justify-self: end;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 0.25rem 0.625rem;
+}
+
+/* Metrics Row: Inline Quantity + Unit & Price */
+#items-box [id="measureDiv"] {
+  grid-area: measure;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+}
+
+#items-box [id="quantityElem"] {
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+#items-box [id="method_measure"] {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+#items-box [id="unit_priceElem"] {
+  grid-area: price;
+  justify-self: end;
+  margin-top: 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* Date Metadata */
+#items-box [id="Abv_dateElem"] {
+  grid-area: date;
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+/* Action Row: Side-by-Side 50/50 Buttons */
+#items-box [id="buttonDiv"] {
+  grid-area: actions;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+  padding-top: 0.875rem;
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--border);
+}
+
+#items-box [id="buttonSection"] {
+  width: 100%;
+}
+
+#items-box [id="buttonDiv"] button {
+  width: 100%;
+  min-height: 42px;
+  font-size: 0.875rem;
+}
+
+#items-box [id="editButton"] {
+  background-color: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+#items-box [id="deleteButton"] {
+  background-color: transparent;
+  color: var(--text-secondary);
+  border-color: var(--border-strong);
+}
+
+#items-box [id="deleteButton"]:hover {
+  color: var(--text-primary);
+  background-color: var(--surface-elevated);
+}
 /* Switch OFF (unchecked): Show Table, Hide Cards */
 #filters:has(#slider:not(:checked)) ~ #hidden-table {
   display: block !important;
