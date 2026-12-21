@@ -567,7 +567,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
     });
 
     info!("Session_ID {:?}",cookier);  
-
+    println!("{:?}",cookier.clone());
     let mut jwt_cookie = Cookie::new("token", token.expect("Error converting jwt"));
         jwt_cookie.set_expires(Expiration::DateTime(expires_at.into()));
         jwt_cookie.set_secure(true);
@@ -578,7 +578,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
         .parse()
         {
         Ok(x)=>{x},
-        Err(error)=>{error!("error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
+        Err(error)=>{println!("error: {:?}",error);error!("error: {:?}",error);return StatusCode::BAD_REQUEST.into_response()},
         
         });
 
