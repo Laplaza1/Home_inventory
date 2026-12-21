@@ -844,6 +844,16 @@ tr:hover td {
   animation: viewFadeIn 180ms ease;
 }
 
+#dateElem {
+  display: none;
+
+}
+
+#id{
+  display: none;
+}
+
+
 /* Switch OFF (unchecked): Show Table, Hide Cards */
 #filters:has(#slider:not(:checked)) ~ #hidden-table {
   display: block !important;
