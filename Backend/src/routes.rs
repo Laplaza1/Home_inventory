@@ -238,7 +238,7 @@ fn pull_token(header:CookieJar,key:&str)->String{
     //pulls token from headers
     return match header.get(key){
         Some(x)=>{x.value().to_string()},
-        _=>{println!("couldn't find key for token check user headers");"".to_string()}
+        _=>{println!("couldn't find key for token {} check user headers",key);"".to_string()}
 
     };
 
@@ -548,7 +548,7 @@ pub async fn login(headers:HeaderMap,State(state):State<AppState>,Json(payload):
     let mut header = HeaderMap::new();
     
     info!("{:?}",x.id);
-    println!("user: {:?},useroinfo: {:?} token: {:?}",x,y,token);
+    println!("user: {:?},useroinfo: {:?} token: {:?}",x.username.clone(),y.home.clone(),token);
 
 
     
