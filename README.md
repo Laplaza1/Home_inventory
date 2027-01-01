@@ -1,4 +1,4 @@
-```markdown
+
 # Home_inventory
 
 **A full-stack home inventory management application**
@@ -12,9 +12,11 @@ Track household items, quantities, categories, prices, and recipes with a modern
 ---
 
 
-##Current Deployment location
+## Current Deployment location
 
-[Home_page](https://laplaza1.github.io/Home_inventory/Frontend/static/inventory.html)
+- check out [Home-page](https://laplaza1.github.io/Home_inventory/Frontend/static/inventory) to start your user journey.
+- You will be redirected to the login page if you haven't made an account or aren't logged in.
+
 
 ## The Why
 
