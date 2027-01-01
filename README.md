@@ -11,6 +11,11 @@ Track household items, quantities, categories, prices, and recipes with a modern
 
 ---
 
+
+##Current Deployment location
+
+[Home_page](https://laplaza1.github.io/Home_inventory/Frontend/static/inventory.html)
+
 ## The Why
 
 Every month in my household we did a physcial check on expirations. We consistantly double ordered ingredients that we had but forgot we had.One day when doing a full inventory of what we had we ended up with upto 5x of the same item. This is my attempt to solve that. 
