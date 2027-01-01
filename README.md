@@ -83,22 +83,21 @@ The **backend** is written in **Rust** using the Axum web framework and MongoDB.
 
 ## Project Structure
 
-----
+```text
 Home_inventory/
 ├── Backend/                  # Rust Axum API
 │   ├── src/
 │   │   ├── main.rs           # Server setup, routes, CORS, rate limiting
-│   │   ├── Auth.rs           # Authentication,Cookies
-│   │   ├── agent.rs          # Agent, orchestration, api
+│   │   ├── Auth.rs           # Authentication, cookies
+│   │   ├── agent.rs          # Agent, orchestration, API
 │   │   └── routes.rs         # Handlers, models, business logic
 │   ├── Cargo.toml
-│   │ 
 │   └── Cargo.lock
 ├── Frontend/                 # Client-side application
 │   ├── js/                   # JavaScript logic
 │   └── static/               # HTML, CSS, assets
 └── README.md                 # This file (root)
-----
+```
 
 ---
 
